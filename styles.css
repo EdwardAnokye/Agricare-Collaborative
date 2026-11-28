@@ -1,0 +1,403 @@
+
+/* ==================================================
+   SHARED CSS STYLESHEET
+   ================================================== */
+
+:root {
+    --primary-green: #087A45;
+    --dark-green: #064C32;
+    --light-green: #EAF5EE;
+
+    --background: #F3F7F4;
+    --white: #FFFFFF;
+
+    --text-dark: #17231D;
+    --text-muted: #68756D;
+
+    --border: #DCE5DF;
+
+    --success: #16834B;
+    --warning: #E9A23B;
+    --danger: #DC4545;
+
+    --sidebar-width: 230px;
+    --card-radius: 12px;
+}
+
+
+/* GENERAL PAGE STYLING */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text-dark);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+
+/* MAIN APPLICATION LAYOUT */
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 25px;
+}
+
+
+/*SIDEBAR NAVIGATION */
+
+.sidebar {
+    width: var(--sidebar-width);
+    min-height: 100vh;
+    background: var(--dark-green);
+    color: var(--white);
+    padding: 22px 14px;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 30px;
+}
+
+.sidebar a {
+    display: block;
+    color: var(--white);
+    padding: 12px;
+    margin-bottom: 5px;
+    border-radius: 7px;
+    transition: 0.2s;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: var(--primary-green);
+}
+
+
+/* DASHBOARD HEADER */
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.dashboard-header h1 {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.dashboard-header p {
+    color: var(--text-muted);
+    margin-top: 5px;
+}
+
+
+/* DASHBOARD STATISTICS CARDS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: var(--white);
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+}
+
+.stat-card h3 {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+.stat-card .value {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--dark-green);
+}
+
+
+/* DASHBOARD PANELS */
+
+.panel {
+    background: var(--white);
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    margin-bottom: 20px;
+}
+
+.panel h2 {
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+
+/* TABLES */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--white);
+    border-radius: var(--card-radius);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+th {
+    background: var(--background);
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+tr:hover {
+    background: #F8FBF9;
+}
+
+
+/* BUTTONS */
+
+.btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.btn-primary {
+    background: var(--primary-green);
+    color: var(--white);
+}
+
+.btn-primary:hover {
+    background: var(--dark-green);
+}
+
+.btn-secondary {
+    background: var(--light-green);
+    color: var(--dark-green);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: var(--white);
+}
+
+.btn-warning {
+    background: var(--warning);
+    color: var(--white);
+}
+
+
+/* APPLICATION STATUS LABELS */
+
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-approved {
+    background: #E3F5E9;
+    color: #16834B;
+}
+
+.status-pending {
+    background: #FFF2D9;
+    color: #A76B08;
+}
+
+.status-rejected {
+    background: #FCE6E6;
+    color: #C52E2E;
+}
+
+.status-progress {
+    background: #E6F0FC;
+    color: #2463A5;
+}
+
+
+/* FORMS AND INPUT FIELDS */
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--white);
+    font: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid var(--light-green);
+    border-color: var(--primary-green);
+}
+
+
+/* APPROVAL AND REPORT SECTIONS */
+
+.approval-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.report-section {
+    background: var(--white);
+    padding: 20px;
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border);
+}
+
+.report-section h2 {
+    color: var(--dark-green);
+    margin-bottom: 15px;
+}
+
+
+/* PROFILE AND USER INFORMATION */
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+}
+
+.profile-info h3 {
+    font-size: 15px;
+}
+
+.profile-info p {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+
+/* SEARCH BAR */
+
+.search-bar {
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--white);
+    max-width: 350px;
+}
+
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+
+    .app-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .main-content {
+        padding: 15px;
+    }
+
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header h1 {
+        font-size: 20px;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+}
