@@ -1,0 +1,4 @@
+AgriCare ABSS — Member 3 Compliance Specialists frontend
+Open index.html in a modern browser. For reliable cross-page browser storage, serve this folder with VS Code Live Server or python -m http.server 8000 (optional). No database or backend required.
+Pages: index.html (dashboard), documents.html (review), guidance.html (agency guidance).
+Demo: search/filter cases, open REQ-0448, mark missing evidence Complete, submit review, return to dashboard and check counts. Request More Information requires comments. Guidance tabs and search are interactive. Sample document names are not actual attachments. No notifications or real approvals are transmitted. Browser storage is not secure or shared; backend/API/authentication belong to Member 6. Member 5 integrates frontend; coordinate shared CSS with Member 1. Upload the entire compliance folder to the group repository, not individual root files. Guidance is illustrative, not verified regulatory advice.
