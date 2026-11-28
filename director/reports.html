@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management Reports | Agricare ABSS</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body class="director-page">
+
+<div class="director-layout">
+
+    <aside class="director-sidebar">
+        <div class="director-logo">
+            <span class="director-logo-icon">✚</span>
+            <span>Agricare ABSS</span>
+        </div>
+
+        <nav class="director-nav">
+            <a href="dashboard.html"><span>▦</span> Dashboard</a>
+            <a href="#"><span>▤</span> Cases</a>
+            <a href="approvals.html"><span>✓</span> Approvals</a>
+            <a href="reports.html" class="active"><span>▥</span> Reports</a>
+            <a href="#"><span>♙</span> Users</a>
+            <a href="#"><span>⚙</span> Settings</a>
+        </nav>
+
+        <div class="director-profile">
+            <div class="director-profile-avatar">DM</div>
+            <div>
+                <strong>Dr. Mensah</strong>
+                <small>Director of Business Support</small>
+            </div>
+        </div>
+    </aside>
+
+    <main class="director-main">
+
+        <header class="director-topbar">
+            <div class="director-search">
+                <span>⌕</span>
+                <input type="search" placeholder="Search reports...">
+            </div>
+
+            <div class="director-top-actions">
+                <div class="director-user-avatar">DM</div>
+            </div>
+        </header>
+
+        <section class="director-welcome">
+            <div>
+                <p class="director-eyebrow">PERFORMANCE ANALYTICS</p>
+                <h1>Management Reports</h1>
+                <p>Monitor programme performance and Agricare ABSS activities.</p>
+            </div>
+
+            <span class="director-date" id="reportDate"></span>
+        </section>
+
+        <!-- REPORT FILTERS -->
+        <section class="director-panel report-filters">
+
+            <div>
+                <label for="reportPeriod">Reporting Period</label>
+                <select id="reportPeriod">
+                    <option value="year">01 Jan 2026 - 30 Nov 2026</option>
+                    <option value="six">Last 6 Months</option>
+                    <option value="three">Last 3 Months</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="reportService">Service Type</label>
+                <select id="reportService">
+                    <option value="all">All Services</option>
+                    <option value="registration">Business Registration</option>
+                    <option value="certification">Project Certification</option>
+                    <option value="advisory">Business Advisory</option>
+                </select>
+            </div>
+
+            <button type="button" id="generateReport">
+                Generate Report
+            </button>
+
+            <button type="button" id="exportReport"
+                    class="report-export">
+                Export CSV
+            </button>
+
+        </section>
+
+        <!-- KPI CARDS -->
+        <section class="director-stats report-stats">
+
+            <article class="director-stat-card">
+                <div class="director-stat-top">
+                    <span>Total Businesses</span>
+                    <span class="director-stat-icon green">▦</span>
+                </div>
+                <h2 id="reportBusinesses">120</h2>
+                <p class="director-positive">Registered businesses</p>
+            </article>
+
+            <article class="director-stat-card">
+                <div class="director-stat-top">
+                    <span>Cases Completed</span>
+                    <span class="director-stat-icon blue">✓</span>
+                </div>
+                <h2 id="reportCompleted">76</h2>
+                <p class="director-positive">Successfully processed</p>
+            </article>
+
+            <article class="director-stat-card">
+                <div class="director-stat-top">
+                    <span>Average Processing</span>
+                    <span class="director-stat-icon orange">◷</span>
+                </div>
+                <h2 id="reportProcessing">7 days</h2>
+                <p class="director-neutral">Average case duration</p>
+            </article>
+
+            <article class="director-stat-card">
+                <div class="director-stat-top">
+                    <span>Total Programme Value</span>
+                    <span class="director-stat-icon purple">₵</span>
+                </div>
+                <h2 id="reportValue">GH₵ 48,750</h2>
+                <p class="director-positive">Programme value</p>
+            </article>
+
+        </section>
+
+        <!-- CHARTS -->
+        <section class="report-chart-grid">
+
+            <article class="director-panel">
+                <div class="director-panel-heading">
+                    <div>
+                        <h2>Cases by Status</h2>
+                        <p>Distribution of applications</p>
+                    </div>
+                </div>
+
+                <div class="report-donut-layout">
+
+                    <div class="report-donut" id="reportDonut">
+                        <div>
+                            <strong id="donutTotal">120</strong>
+                            <span>Total Cases</span>
+                        </div>
+                    </div>
+
+                    <div class="report-legend">
+                        <p><span class="legend-dot completed"></span>
+                            Completed <strong id="legendCompleted">76</strong>
+                        </p>
+                        <p><span class="legend-dot progress"></span>
+                            In Progress <strong id="legendProgress">24</strong>
+                        </p>
+                        <p><span class="legend-dot action"></span>
+                            Pending <strong id="legendPending">20</strong>
+                        </p>
+                    </div>
+
+                </div>
+            </article>
+
+            <article class="director-panel">
+                <div class="director-panel-heading">
+                    <div>
+                        <h2>Top Value Chains</h2>
+                        <p>Business support distribution</p>
+                    </div>
+                </div>
+
+                <div class="report-bars" id="reportBars">
+
+                    <div class="report-bar-row">
+                        <span>Cocoa</span>
+                        <div class="report-bar-track">
+                            <div style="width:100%"></div>
+                        </div>
+                        <strong>34</strong>
+                    </div>
+
+                    <div class="report-bar-row">
+                        <span>Grains</span>
+                        <div class="report-bar-track">
+                            <div style="width:82%"></div>
+                        </div>
+                        <strong>28</strong>
+                    </div>
+
+                    <div class="report-bar-row">
+                        <span>Livestock</span>
+                        <div class="report-bar-track">
+                            <div style="width:65%"></div>
+                        </div>
+                        <strong>22</strong>
+                    </div>
+
+                    <div class="report-bar-row">
+                        <span>Fruits</span>
+                        <div class="report-bar-track">
+                            <div style="width:53%"></div>
+                        </div>
+                        <strong>18</strong>
+                    </div>
+
+                    <div class="report-bar-row">
+                        <span>Others</span>
+                        <div class="report-bar-track">
+                            <div style="width:35%"></div>
+                        </div>
+                        <strong>12</strong>
+                    </div>
+
+                </div>
+            </article>
+
+        </section>
+
+        <!-- MONTHLY PERFORMANCE -->
+        <section class="director-panel report-monthly-panel">
+
+            <div class="director-panel-heading">
+                <div>
+                    <h2>Monthly Case Performance</h2>
+                    <p>Applications processed throughout the year</p>
+                </div>
+            </div>
+
+            <div class="report-monthly-chart" id="monthlyChart">
+
+                <div class="report-month-column">
+                    <div style="height:35%"></div>
+                    <span>Jan</span>
+                </div>
+
+                <div class="report-month-column">
+                    <div style="height:45%"></div>
+                    <span>Feb</span>
+                </div>
+
+                <div class="report-month-column">
+                    <div style="height:40%"></div>
+                    <span>Mar</span>
+                </div>
+
+                <div class="report-month-column">
+                    <div style="height:58%"></div>
+                    <span>Apr</span>
+                </div>
+
+                <div class="report-month-column">
+                    <div style="height:52%"></div>
+                    <span>May</span>
+                </div>
+
+                <div class="report-month-column">
+                    <div style="height:68%"></div>
+                    <span>Jun</span>
+                </div>
+
+                <div class="report-month-column">
+                    <div style="height:60%"></div>
+                    <span>Jul</span>
+                </div>
+
+                <div class="report-month-column">
+                    <div style="height:78%"></div>
+                    <span>Aug</span>
+                </div>
+
+                <div class="report-month-column">
+                    <div style="height:70%"></div>
+                    <span>Sep</span>
+                </div>
+
+                <div class="report-month-column">
+                    <div style="height:88%"></div>
+                    <span>Oct</span>
+                </div>
+
+                <div class="report-month-column">
+                    <div style="height:82%"></div>
+                    <span>Nov</span>
+                </div>
+
+                <div class="report-month-column">
+                    <div style="height:95%"></div>
+                    <span>Dec</span>
+                </div>
+
+            </div>
+        </section>
+
+        <footer class="director-footer">
+            Agricare ABSS · Director of Business Support
+        </footer>
+
+    </main>
+</div>
+
+<script src="../js/reports.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approvals | Agricare ABSS</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body class="director-page">
+
+<div class="director-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="director-sidebar">
+        <div class="director-logo">
+            <span class="director-logo-icon">✚</span>
+            <span>Agricare ABSS</span>
+        </div>
+
+        <nav class="director-nav">
+            <a href="dashboard.html"><span>▦</span> Dashboard</a>
+            <a href="#"><span>▤</span> Cases</a>
+            <a href="approvals.html" class="active"><span>✓</span> Approvals</a>
+            <a href="reports.html"><span>▥</span> Reports</a>
+            <a href="#"><span>♙</span> Users</a>
+            <a href="#"><span>⚙</span> Settings</a>
+        </nav>
+
+        <div class="director-profile">
+            <div class="director-profile-avatar">DM</div>
+            <div>
+                <strong>Dr. Mensah</strong>
+                <small>Director of Business Support</small>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="director-main">
+
+        <header class="director-topbar">
+            <div class="director-search">
+                <span>⌕</span>
+                <input type="search" id="approvalSearch"
+                       placeholder="Search applications...">
+            </div>
+
+            <div class="director-top-actions">
+                <div class="director-user-avatar">DM</div>
+            </div>
+        </header>
+
+        <section class="director-welcome">
+            <div>
+                <p class="director-eyebrow">APPLICATION MANAGEMENT</p>
+                <h1>Pending Approvals</h1>
+                <p>Review and manage business support applications.</p>
+            </div>
+            <span class="director-date" id="approvalDate"></span>
+        </section>
+
+        <!-- SUMMARY CARDS -->
+        <section class="director-stats approval-stats">
+
+            <article class="director-stat-card">
+                <div class="director-stat-top">
+                    <span>Total Applications</span>
+                    <span class="director-stat-icon blue">▤</span>
+                </div>
+                <h2 id="totalApplications">5</h2>
+                <p class="director-neutral">All submitted applications</p>
+            </article>
+
+            <article class="director-stat-card">
+                <div class="director-stat-top">
+                    <span>Pending Review</span>
+                    <span class="director-stat-icon orange">◷</span>
+                </div>
+                <h2 id="pendingApplications">3</h2>
+                <p class="director-neutral">Awaiting a decision</p>
+            </article>
+
+            <article class="director-stat-card">
+                <div class="director-stat-top">
+                    <span>Approved</span>
+                    <span class="director-stat-icon green">✓</span>
+                </div>
+                <h2 id="approvedApplications">1</h2>
+                <p class="director-positive">Successfully approved</p>
+            </article>
+
+            <article class="director-stat-card">
+                <div class="director-stat-top">
+                    <span>Rejected</span>
+                    <span class="director-stat-icon purple">✕</span>
+                </div>
+                <h2 id="rejectedApplications">1</h2>
+                <p class="director-neutral">Unsuccessful applications</p>
+            </article>
+
+        </section>
+
+        <!-- APPLICATION TABLE -->
+        <section class="director-panel approval-table-panel">
+
+            <div class="director-panel-heading">
+                <div>
+                    <h2>Application Requests</h2>
+                    <p>Review applications and make decisions.</p>
+                </div>
+
+                <select id="approvalFilter">
+                    <option value="All">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+
+            <div class="director-table-wrapper">
+                <table class="director-table approval-table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Business Name</th>
+                            <th>Service</th>
+                            <th>Submitted</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="approvalTableBody"></tbody>
+                </table>
+            </div>
+
+            <p id="approvalEmpty" class="approval-empty" hidden>
+                No applications match your search.
+            </p>
+
+        </section>
+
+        <footer class="director-footer">
+            Agricare ABSS · Director of Business Support
+        </footer>
+
+    </main>
+</div>
+
+<!-- APPLICATION DETAILS MODAL -->
+<div class="approval-modal" id="approvalModal" hidden>
+    <div class="approval-modal-content">
+
+        <div class="approval-modal-heading">
+            <div>
+                <p class="director-eyebrow">APPLICATION REVIEW</p>
+                <h2>Application Details</h2>
+            </div>
+            <button type="button" id="closeApprovalModal"
+                    class="approval-close" aria-label="Close">×</button>
+        </div>
+
+        <div id="approvalDetails"></div>
+
+        <div class="approval-modal-actions">
+            <button type="button" class="approval-reject"
+                    id="rejectApplication">Reject</button>
+            <button type="button" class="approval-approve"
+                    id="approveApplication">Approve</button>
+        </div>
+
+        <p id="approvalFeedback" class="approval-feedback"
+           aria-live="polite"></p>
+
+    </div>
+</div>
+
+<script src="../js/approvals.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Director Dashboard | Agricare ABSS</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body class="director-page">
+
+<div class="director-layout">
+
+    <!-- DIRECTOR SIDEBAR -->
+    <aside class="director-sidebar">
+
+        <div class="director-logo">
+            <span class="director-logo-icon">✚</span>
+            <span>Agricare ABSS</span>
+        </div>
+
+        <nav class="director-nav">
+            <a href="dashboard.html" class="active">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="#">
+                <span>▤</span> Cases
+            </a>
+
+            <a href="approvals.html">
+                <span>✓</span> Approvals
+            </a>
+
+            <a href="reports.html">
+                <span>▥</span> Reports
+            </a>
+
+            <a href="#">
+                <span>♙</span> Users
+            </a>
+
+            <a href="#">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="director-profile">
+            <div class="director-profile-avatar">DM</div>
+            <div>
+                <strong>Dr. Mensah</strong>
+                <small>Director of Business Support</small>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN DASHBOARD -->
+    <main class="director-main">
+
+        <header class="director-topbar">
+
+            <div class="director-search">
+                <span>⌕</span>
+                <input type="search" placeholder="Search...">
+            </div>
+
+            <div class="director-top-actions">
+                <button type="button" class="director-icon-button"
+                        aria-label="Notifications">♧</button>
+                <div class="director-user-avatar">DM</div>
+            </div>
+
+        </header>
+
+        <section class="director-welcome">
+            <div>
+                <p class="director-eyebrow">DIRECTOR OVERVIEW</p>
+                <h1>Welcome, Dr. Mensah</h1>
+                <p>Here's an overview of the Agricare ABSS performance.</p>
+            </div>
+
+            <span class="director-date" id="directorDate"></span>
+        </section>
+
+        <!-- KPI CARDS -->
+        <section class="director-stats">
+
+            <article class="director-stat-card">
+                <div class="director-stat-top">
+                    <span>Total Businesses</span>
+                    <span class="director-stat-icon green">▦</span>
+                </div>
+                <h2>120</h2>
+                <p class="director-positive">↑ 12% from last month</p>
+            </article>
+
+            <article class="director-stat-card">
+                <div class="director-stat-top">
+                    <span>Active Cases</span>
+                    <span class="director-stat-icon blue">▤</span>
+                </div>
+                <h2>98</h2>
+                <p class="director-positive">↑ 8% from last month</p>
+            </article>
+
+            <article class="director-stat-card">
+                <div class="director-stat-top">
+                    <span>Pending Approvals</span>
+                    <span class="director-stat-icon orange">◷</span>
+                </div>
+                <h2>24</h2>
+                <p class="director-neutral">Awaiting review</p>
+            </article>
+
+            <article class="director-stat-card">
+                <div class="director-stat-top">
+                    <span>Completed</span>
+                    <span class="director-stat-icon purple">✓</span>
+                </div>
+                <h2>76</h2>
+                <p class="director-positive">↑ 15% from last month</p>
+            </article>
+
+        </section>
+
+        <!-- CHART AND APPROVALS -->
+        <section class="director-content-grid">
+
+            <article class="director-panel director-chart-panel">
+
+                <div class="director-panel-heading">
+                    <div>
+                        <h2>Case Processing Trend</h2>
+                        <p>Monthly application processing activity</p>
+                    </div>
+
+                    <select id="chartPeriod" aria-label="Chart period">
+                        <option value="year">This Year</option>
+                        <option value="six">Last 6 Months</option>
+                    </select>
+                </div>
+
+                <div class="director-chart">
+                    <svg viewBox="0 0 600 270"
+                         role="img"
+                         aria-label="Illustrative monthly case processing trend">
+
+                        <defs>
+                            <linearGradient id="chartFill"
+                                x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#16834c"
+                                      stop-opacity="0.20"/>
+                                <stop offset="100%" stop-color="#16834c"
+                                      stop-opacity="0.02"/>
+                            </linearGradient>
+                        </defs>
+
+                        <g class="chart-grid-lines">
+                            <line x1="45" y1="35" x2="580" y2="35"/>
+                            <line x1="45" y1="85" x2="580" y2="85"/>
+                            <line x1="45" y1="135" x2="580" y2="135"/>
+                            <line x1="45" y1="185" x2="580" y2="185"/>
+                            <line x1="45" y1="235" x2="580" y2="235"/>
+                        </g>
+
+                        <path
+                            d="M45 205 L90 180 L135 190 L180 145
+                               L225 155 L270 105 L315 125 L360 80
+                               L405 95 L450 55 L495 68 L540 28
+                               L540 235 L45 235 Z"
+                            fill="url(#chartFill)"/>
+
+                        <path
+                            d="M45 205 L90 180 L135 190 L180 145
+                               L225 155 L270 105 L315 125 L360 80
+                               L405 95 L450 55 L495 68 L540 28"
+                            fill="none"
+                            stroke="#16834c"
+                            stroke-width="3"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"/>
+
+                        <g class="chart-months">
+                            <text x="45" y="258">Jan</text>
+                            <text x="90" y="258">Feb</text>
+                            <text x="135" y="258">Mar</text>
+                            <text x="180" y="258">Apr</text>
+                            <text x="225" y="258">May</text>
+                            <text x="270" y="258">Jun</text>
+                            <text x="315" y="258">Jul</text>
+                            <text x="360" y="258">Aug</text>
+                            <text x="405" y="258">Sep</text>
+                            <text x="450" y="258">Oct</text>
+                            <text x="495" y="258">Nov</text>
+                            <text x="540" y="258">Dec</text>
+                        </g>
+
+                    </svg>
+                </div>
+
+            </article>
+
+            <!-- RECENT APPROVALS -->
+            <article class="director-panel">
+
+                <div class="director-panel-heading">
+                    <div>
+                        <h2>Recent Approvals</h2>
+                        <p>Latest application decisions</p>
+                    </div>
+
+                    <a href="approvals.html" class="director-view-all">
+                        View all →
+                    </a>
+                </div>
+
+                <div class="director-table-wrapper">
+                    <table class="director-table">
+                        <thead>
+                            <tr>
+                                <th>Business Name</th>
+                                <th>Service</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>GreenHarvest Farms</td>
+                                <td>Registration</td>
+                                <td><span class="director-status approved">Approved</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>AgriGrowth Ltd</td>
+                                <td>Certification</td>
+                                <td><span class="director-status pending">Pending</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>Fresh Roots</td>
+                                <td>Registration</td>
+                                <td><span class="director-status approved">Approved</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>Sunrise Crops</td>
+                                <td>Certification</td>
+                                <td><span class="director-status approved">Approved</span></td>
+                            </tr>
+
+                            <tr>
+                                <td>Kente Farms</td>
+                                <td>Registration</td>
+                                <td><span class="director-status pending">Pending</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </article>
+
+        </section>
+
+        <footer class="director-footer">
+            Agricare ABSS · Director of Business Support
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="../js/director-dashboard.js"></script>
+
+</body>
+</html>
