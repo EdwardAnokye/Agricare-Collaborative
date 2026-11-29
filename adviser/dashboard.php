@@ -173,5 +173,7 @@
 
     </main>
 
+    <script src="../../js/adviser.js"></script>
+
 </body>
 </html>

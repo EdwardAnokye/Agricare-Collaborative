@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agricare Business Support System (ABSS) | Sign In</title>
+  <style>
+    :root { --primary:#087A45; --dark:#064C32; --light:#EAF5EE; --bg:#F3F7F4; --border:#DCE5DF; --text:#17231D; --muted:#68756D; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:Arial, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:grid; place-items:center; padding:20px; }
+    .shell { max-width:980px; width:100%; display:grid; grid-template-columns:1.05fr 1fr; gap:24px; align-items:start; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:26px; box-shadow:0 4px 14px rgba(6,76,50,0.06); }
+    .brand { color:var(--dark); font-size:24px; font-weight:bold; margin-bottom:6px; }
+    .subtitle { color:var(--muted); margin-bottom:20px; font-size:14px; }
+    .tabs { display:flex; gap:8px; margin-bottom:18px; }
+    .tab { flex:1; padding:10px; border:1px solid var(--border); background:#f8fbf9; border-radius:7px; cursor:pointer; font-weight:600; }
+    .tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    label { display:block; font-weight:600; margin:12px 0 6px; font-size:13px; }
+    input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:7px; font:inherit; }
+    button.submit { width:100%; margin-top:16px; padding:11px; background:var(--primary); color:#fff; border:0; border-radius:7px; font-weight:bold; cursor:pointer; }
+    button.submit:hover { background:var(--dark); }
+    .msg { margin-top:12px; font-size:13px; color:#b42323; min-height:18px; }
+    .msg.ok { color:var(--primary); }
+    .role-grid { display:grid; gap:10px; margin-top:12px; }
+    .role-btn { display:flex; justify-content:space-between; align-items:center; width:100%; padding:11px 14px; background:#f8fbf9; border:1px solid var(--border); border-radius:8px; cursor:pointer; text-align:left; font:inherit; }
+    .role-btn:hover { background:var(--light); border-color:var(--primary); }
+    .role-btn strong { display:block; color:var(--dark); font-size:14px; }
+    .role-btn small { color:var(--muted); font-size:12px; }
+    .pill { background:var(--light); color:var(--dark); padding:4px 9px; border-radius:999px; font-size:11px; font-weight:bold; }
+    @media (max-width:800px) { .shell { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="card">
+      <div class="brand">Agricare ABSS</div>
+      <p class="subtitle">Agricare Business Support System · 16-Week Pilot Portal</p>
+
+      <div class="tabs">
+        <button type="button" class="tab active" id="tabLogin">Sign In</button>
+        <button type="button" class="tab" id="tabRegister">Entrepreneur Sign Up</button>
+      </div>
+
+      <form id="loginForm">
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" required placeholder="e.g. adviser@agricare.org">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" required placeholder="Password123!">
+        <button type="submit" class="submit">Sign In</button>
+      </form>
+
+      <form id="registerForm" hidden>
+        <label for="regName">Full Name</label>
+        <input type="text" id="regName" required placeholder="e.g. Ama Boateng">
+        <label for="regEmail">Email Address</label>
+        <input type="email" id="regEmail" required placeholder="ama@example.com">
+        <label for="regPhone">Phone Number</label>
+        <input type="tel" id="regPhone" placeholder="024 XXX XXXX">
+        <label for="regPassword">Password (min 8 chars)</label>
+        <input type="password" id="regPassword" required minlength="8">
+        <button type="submit" class="submit">Create Entrepreneur Account</button>
+      </form>
+
+      <p class="msg" id="authMsg" role="status"></p>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:18px; margin-bottom:6px; color:var(--dark);">Role Portals (Pilot Accounts)</h2>
+      <p class="subtitle" style="margin-bottom:10px;">Select a role to sign in via <code>/api/auth/login</code> (demo password: <code>Password123!</code>):</p>
+
+      <div class="role-grid">
+        <button type="button" class="role-btn" data-email="adviser@agricare.org" data-dest="/adviser/dashboard.php">
+          <div><strong>Enterprise Adviser</strong><small>A. Mensah · Cases, Notes, Advice Approval &amp; Appointments</small></div>
+          <span class="pill">Adviser UI</span>
+        </button>
+        <button type="button" class="role-btn" data-email="finance@agricare.org" data-dest="/AgriCare_Finance/index.html">
+          <div><strong>Finance / Fee-Handling Staff</strong><small>F. Mensah · Fee Ledger, Payments &amp; Official Receipts</small></div>
+          <span class="pill">Finance UI</span>
+        </button>
+        <button type="button" class="role-btn" data-email="director@agricare.org" data-dest="/director/dashboard.html">
+          <div><strong>Director of Business Support</strong><small>Dr. Mensah · Overview, Approvals &amp; Management Reports</small></div>
+          <span class="pill">Director UI</span>
+        </button>
+        <button type="button" class="role-btn" data-email="kwame@example.com" data-dest="/public/workspace.html#entrepreneur">
+          <div><strong>Youth-Led Agribusiness Owner</strong><small>Kwame Mensah · Profiles, Fee Guide, Requests, Docs &amp; Complaints</small></div>
+          <span class="pill">Workspace</span>
+        </button>
+        <button type="button" class="role-btn" data-email="compliance@agricare.org" data-dest="/public/workspace.html#compliance">
+          <div><strong>Compliance Specialist</strong><small>E. Addo · FDA/GSA/RGD Document Review &amp; Guidance Updates</small></div>
+          <span class="pill">Workspace</span>
+        </button>
+        <button type="button" class="role-btn" data-email="manager@agricare.org" data-dest="/public/workspace.html#manager">
+          <div><strong>Programme Manager</strong><small>A. Arthur · Pilot Reports, Case Metrics &amp; Complaint Resolution</small></div>
+          <span class="pill">Workspace</span>
+        </button>
+        <button type="button" class="role-btn" data-email="admin@agricare.org" data-dest="/public/workspace.html#admin">
+          <div><strong>System Administrator</strong><small>K. Boateng · Users, Roles, Audit Logs &amp; Database Backups</small></div>
+          <span class="pill">Workspace</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const nextUrl = new URLSearchParams(location.search).get('next');
+    const authMsg = document.getElementById('authMsg');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+
+    document.getElementById('tabLogin').onclick = () => {
+      document.getElementById('tabLogin').classList.add('active');
+      document.getElementById('tabRegister').classList.remove('active');
+      loginForm.hidden = false;
+      registerForm.hidden = true;
+      authMsg.textContent = '';
+    };
+
+    document.getElementById('tabRegister').onclick = () => {
+      document.getElementById('tabRegister').classList.add('active');
+      document.getElementById('tabLogin').classList.remove('active');
+      loginForm.hidden = true;
+      registerForm.hidden = false;
+      authMsg.textContent = '';
+    };
+
+    function routeForRole(role) {
+      if (nextUrl) return nextUrl;
+      if (role === 'adviser') return '/adviser/dashboard.php';
+      if (role === 'finance') return '/AgriCare_Finance/index.html';
+      if (role === 'director') return '/director/dashboard.html';
+      return '/public/workspace.html';
+    }
+
+    async function performLogin(email, password, explicitDest = null) {
+      authMsg.className = 'msg';
+      authMsg.textContent = 'Signing in...';
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        authMsg.textContent = data.error || 'Login failed';
+        return;
+      }
+      authMsg.className = 'msg ok';
+      authMsg.textContent = 'Signed in as ' + data.user.fullName + ' (' + data.user.roleName + '). Redirecting...';
+      location.href = explicitDest || routeForRole(data.user.role);
+    }
+
+    loginForm.onsubmit = (e) => {
+      e.preventDefault();
+      performLogin(document.getElementById('loginEmail').value, document.getElementById('loginPassword').value);
+    };
+
+    registerForm.onsubmit = async (e) => {
+      e.preventDefault();
+      authMsg.className = 'msg';
+      authMsg.textContent = 'Creating account...';
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: document.getElementById('regName').value,
+          email: document.getElementById('regEmail').value,
+          phone: document.getElementById('regPhone').value,
+          password: document.getElementById('regPassword').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        authMsg.textContent = data.error || 'Registration failed';
+        return;
+      }
+      location.href = '/public/workspace.html';
+    };
+
+    document.querySelectorAll('.role-btn').forEach((btn) => {
+      btn.onclick = () => performLogin(btn.dataset.email, 'Password123!', nextUrl || btn.dataset.dest);
+    });
+  </script>
+</body>
+</html>

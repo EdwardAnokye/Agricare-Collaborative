@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agricare ABSS | Role Workspace</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <h2>Agricare</h2>
+      <p>ABSS Role Workspace</p>
+    </div>
+    <nav id="wsNav"></nav>
+    <div class="sidebar-bottom">
+      <a href="/index.php">Switch Account / Logout</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h1 id="wsTitle">Agricare Workspace</h1>
+        <p id="wsSubtitle">Loading user session...</p>
+      </div>
+      <div class="profile">
+        <span id="wsRoleLabel">User</span>
+        <div class="avatar" id="wsAvatar">AB</div>
+      </div>
+    </header>
+
+    <div id="wsBody"></div>
+  </main>
+
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        credentials: 'same-origin',
+        headers: opts.body instanceof FormData ? {} : { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts
+      });
+      if (res.status === 401) { location.href = '/?next=' + encodeURIComponent(location.pathname); throw new Error('Login required'); }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    let me = null;
+
+    async function init() {
+      const data = await api('/api/auth/me');
+      me = data.user;
+      document.getElementById('wsRoleLabel').textContent = `${me.fullName} (${me.roleName})`;
+      document.getElementById('wsAvatar').textContent = me.fullName.slice(0, 2).toUpperCase();
+
+      const navLinks = [];
+      if (me.role === 'entrepreneur') {
+        navLinks.push(['Services & Fees', renderServicesView], ['My Businesses', renderBusinessView], ['My Cases & Docs', renderCasesView], ['Appointments', renderAppointmentsView], ['Complaints', renderComplaintsView], ['Buyer Directory', renderBuyersView], ['Notifications', renderNotificationsView]);
+      } else if (me.role === 'compliance') {
+        navLinks.push(['Compliance Cases', renderCasesView], ['Regulatory Guidance', renderGuidanceEditorView], ['Notifications', renderNotificationsView]);
+      } else if (me.role === 'programme_manager' || me.role === 'director') {
+        navLinks.push(['Cases Overview', renderCasesView], ['Complaints Tracker', renderComplaintsView], ['Audit Logs', renderAuditView], ['Buyer Directory', renderBuyersView], ['User Accounts', renderUsersView]);
+        if (me.role === 'director') navLinks.push(['Director Dashboard', () => location.href = '/director/dashboard.html']);
+        if (me.role === 'programme_manager') navLinks.push(['Management Reports', () => location.href = '/director/reports.html']);
+      } else if (me.role === 'administrator') {
+        navLinks.push(['User Management', renderUsersView], ['Audit Logs', renderAuditView], ['Backups & Health', renderBackupsView]);
+      } else if (me.role === 'adviser') {
+        navLinks.push(['Adviser Dashboard', () => location.href = '/adviser/dashboard.php']);
+      } else if (me.role === 'finance') {
+        navLinks.push(['Finance Dashboard', () => location.href = '/AgriCare_Finance/index.html']);
+      }
+
+      const navEl = document.getElementById('wsNav');
+      navEl.innerHTML = navLinks.map(([label], i) => `<a href="#" data-idx="${i}" class="${i === 0 ? 'active' : ''}">${esc(label)}</a>`).join('');
+      navEl.querySelectorAll('a').forEach((a) => {
+        a.onclick = (e) => {
+          e.preventDefault();
+          navEl.querySelectorAll('a').forEach((x) => x.classList.remove('active'));
+          a.classList.add('active');
+          navLinks[Number(a.dataset.idx)][1]();
+        };
+      });
+
+      const hash = location.hash.replace('#', '');
+      if (hash === 'users' && (me.role === 'administrator' || me.role === 'director')) return renderUsersView();
+      if (hash === 'cases' && me.role !== 'administrator') return renderCasesView();
+      if (hash === 'settings' && me.role === 'administrator') return renderBackupsView();
+      if (navLinks[0]) navLinks[0][1]();
+    }
+
+    async function renderServicesView() {
+      document.getElementById('wsTitle').textContent = 'Registration & Certification Guide (FR-01 / FR-02)';
+      document.getElementById('wsSubtitle').textContent = 'View verified fees, steps, and required documents before opening a support request.';
+      const [{ services }, { businesses }] = await Promise.all([api('/api/knowledge/services'), api('/api/businesses')]);
+      const body = document.getElementById('wsBody');
+      body.innerHTML = services.map((s) => `
+        <section class="content-section">
+          <div class="section-header">
+            <h2>${esc(s.name)} (${esc(s.agency.code)})</h2>
+            <strong>Total Approved Fee: GH₵ ${s.fees.totalFee.toFixed(2)}</strong>
+          </div>
+          <p style="margin-bottom:10px;">${esc(s.description)} (Agency Fee: GH₵ ${s.fees.officialAgencyFee.toFixed(2)} + Agricare Charge: GH₵ ${s.fees.agricareServiceCharge.toFixed(2)})</p>
+          <p style="margin-bottom:8px;"><strong>Required Documents:</strong> ${s.requiredDocuments.map((d) => esc(d.name)).join(', ')}</p>
+          <ol style="margin-left:20px; margin-bottom:14px;">
+            ${s.steps.map((st) => `<li><strong>${esc(st.step_title)}:</strong> ${esc(st.instructions)}</li>`).join('')}
+          </ol>
+          ${me.role === 'entrepreneur' && businesses.length ? `
+            <button class="btn-primary" onclick="submitRequestForService(${s.id}, '${esc(s.fees.feeShownAt)}', ${s.fees.totalFee})">
+              Acknowledge Fee (GH₵ ${s.fees.totalFee.toFixed(2)}) &amp; Submit Request
+            </button>
+          ` : ''}
+        </section>
+      `).join('');
+
+      window.submitRequestForService = async (serviceId, feeShownAt, totalFee) => {
+        const bizId = businesses[0].id;
+        const desc = prompt(`Submitting request for ${businesses[0].business_name}.\nApproved total fee: GH₵ ${totalFee.toFixed(2)}.\nEnter request description:`);
+        if (!desc) return;
+        try {
+          const res = await api('/api/cases', {
+            method: 'POST',
+            body: JSON.stringify({ businessId: bizId, serviceId, description: desc, feeAcknowledged: true, feeShownAt })
+          });
+          alert('Support request created: ' + res.case.case_ref);
+          renderCasesView();
+        } catch (err) { alert(err.message); }
+      };
+    }
+
+    async function renderBusinessView() {
+      document.getElementById('wsTitle').textContent = 'Business Profiles (FR-14 / NFR-02)';
+      document.getElementById('wsSubtitle').textContent = 'Create and manage your agribusiness profile with Act 843 consent.';
+      const [{ businesses }, meta] = await Promise.all([api('/api/businesses'), api('/api/knowledge/metadata')]);
+      document.getElementById('wsBody').innerHTML = `
+        <section class="content-section">
+          <h2>My Registered Businesses</h2>
+          <table><thead><tr><th>Ref</th><th>Business Name</th><th>District</th><th>Value Chain</th><th>Location</th><th>Consent</th></tr></thead>
+          <tbody>${businesses.map((b) => `<tr><td>${esc(b.business_ref)}</td><td>${esc(b.business_name)}</td><td>${esc(b.district_name)}</td><td>${esc(b.value_chain_name)}</td><td>${esc(b.location)}</td><td>${b.consent_given ? 'Recorded' : 'No'}</td></tr>`).join('') || '<tr><td colspan="6">No businesses yet.</td></tr>'}</tbody></table>
+        </section>
+        <section class="content-section">
+          <h2>Create Business Profile</h2>
+          <form id="bizForm" class="form-grid">
+            <div class="form-group"><label>Business Name</label><input id="bName" required></div>
+            <div class="form-group"><label>District</label><select id="bDist">${meta.districts.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Value Chain</label><select id="bVc">${meta.valueChains.map((v) => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Location</label><input id="bLoc" required></div>
+            <div class="form-group"><label>Contact Number</label><input id="bPhone" required></div>
+            <div class="form-group" style="grid-column:1/-1;"><label><input type="checkbox" id="bConsent" style="width:auto;margin-right:8px;" required> I consent to Agricare processing my business data under Ghana's Data Protection Act, 2012 (Act 843).</label></div>
+            <div><button type="submit" class="btn-primary">Create Profile</button></div>
+          </form>
+        </section>
+      `;
+      document.getElementById('bizForm').onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          await api('/api/businesses', {
+            method: 'POST',
+            body: JSON.stringify({
+              businessName: document.getElementById('bName').value,
+              districtId: Number(document.getElementById('bDist').value),
+              valueChainId: Number(document.getElementById('bVc').value),
+              location: document.getElementById('bLoc').value,
+              contactNumber: document.getElementById('bPhone').value,
+              consentGiven: document.getElementById('bConsent').checked
+            })
+          });
+          alert('Business profile created!');
+          renderBusinessView();
+        } catch (err) { alert(err.message); }
+      };
+    }
+
+    async function renderCasesView() {
+      document.getElementById('wsTitle').textContent = 'Support Cases & Document Tracking';
+      document.getElementById('wsSubtitle').textContent = 'Track support requests, upload documents (<=5MB), and review compliance.';
+      const [{ cases }, meta] = await Promise.all([api('/api/cases'), api('/api/knowledge/metadata')]);
+      document.getElementById('wsBody').innerHTML = `
+        <section class="content-section">
+          <h2>Cases</h2>
+          <table><thead><tr><th>Ref</th><th>Business</th><th>Service</th><th>Fee Shown</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>${cases.map((c) => `<tr><td>${esc(c.case_ref)}</td><td>${esc(c.business_name)}</td><td>${esc(c.service_name)}</td><td>GH₵ ${Number(c.fee_total_shown).toFixed(2)}</td><td><span class="status ${c.status_bucket}">${esc(c.status_label)}</span></td><td><button class="btn-secondary" onclick="openCaseDetail('${esc(c.case_ref)}')">Inspect</button></td></tr>`).join('') || '<tr><td colspan="6">No cases.</td></tr>'}</tbody></table>
+        </section>
+        <div id="wsCaseDetail"></div>
+      `;
+
+      window.openCaseDetail = async (ref) => {
+        const d = await api('/api/cases/' + encodeURIComponent(ref));
+        const box = document.getElementById('wsCaseDetail');
+        box.innerHTML = `
+          <section class="content-section">
+            <div class="section-header"><h2>Case ${esc(d.case.case_ref)} · ${esc(d.case.business_name)}</h2><span class="status ${d.case.status_bucket}">${esc(d.case.status_label)}</span></div>
+            <p style="margin-bottom:12px;">${esc(d.case.description)}</p>
+            <h3>Documents</h3>
+            <div class="document-list" style="margin:10px 0 16px;">
+              ${d.documents.map((doc) => `<div class="document-item"><div><strong>${esc(doc.document_type_name)}</strong> (${esc(doc.file_name)}) · ${esc(doc.review_status)}</div><a href="/api/documents/${doc.id}/file" target="_blank" class="btn-secondary">View</a></div>`).join('') || '<p>No documents uploaded.</p>'}
+            </div>
+            ${me.role === 'entrepreneur' ? `
+              <form id="docUploadForm" class="filter-bar">
+                <select id="docTypeId">${meta.documentTypes.map((dt) => `<option value="${dt.id}">${esc(dt.name)}</option>`).join('')}</select>
+                <input type="file" id="docFile" required>
+                <button type="submit" class="btn-primary">Upload Document</button>
+              </form>
+              <h3 style="margin-top:16px;">Released Adviser Guidance</h3>
+              <p>${d.adviceRecords.map((a) => esc(a.content)).join('<br>') || 'No released guidance yet.'}</p>
+            ` : ''}
+            ${me.role === 'compliance' ? `
+              <form id="compForm" style="margin-top:14px;">
+                <select id="compDecision" style="margin-bottom:8px;"><option value="compliant">Compliant</option><option value="action_required">Action Required</option><option value="rejected">Rejected</option></select>
+                <textarea id="compComments" rows="3" placeholder="Compliance review comments..."></textarea>
+                <button type="submit" class="btn-primary">Submit Compliance Review</button>
+              </form>
+            ` : ''}
+          </section>
+        `;
+        document.getElementById('docUploadForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData();
+          fd.append('documentTypeId', document.getElementById('docTypeId').value);
+          fd.append('file', document.getElementById('docFile').files[0]);
+          try {
+            await api('/api/documents/cases/' + encodeURIComponent(ref), { method: 'POST', body: fd });
+            alert('Document uploaded and completeness check updated.');
+            openCaseDetail(ref);
+          } catch (err) { alert(err.message); }
+        });
+        document.getElementById('compForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            await api(`/api/cases/${encodeURIComponent(ref)}/compliance-review`, {
+              method: 'POST',
+              body: JSON.stringify({
+                decision: document.getElementById('compDecision').value,
+                comments: document.getElementById('compComments').value
+              })
+            });
+            alert('Compliance review recorded.');
+            openCaseDetail(ref);
+          } catch (err) { alert(err.message); }
+        });
+      };
+    }
+
+    async function renderAppointmentsView() {
+      document.getElementById('wsTitle').textContent = 'My Appointments (FR-15)';
+      document.getElementById('wsSubtitle').textContent = 'Book and manage advisory sessions.';
+      const [{ appointments }, { businesses }] = await Promise.all([api('/api/appointments'), api('/api/businesses')]);
+      document.getElementById('wsBody').innerHTML = `
+        <section class="content-section">
+          <h2>Book Advisory Appointment</h2>
+          <form id="eApptForm" class="form-grid">
+            <div class="form-group"><label>Business</label><select id="eaBiz">${businesses.map((b) => `<option value="${b.id}">${esc(b.business_name)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Type</label><select id="eaType"><option>Business Advisory</option><option>Registration Consultation</option><option>Certification Consultation</option></select></div>
+            <div class="form-group"><label>Date</label><input type="date" id="eaDate" required></div>
+            <div class="form-group"><label>Time</label><input type="time" id="eaTime" required></div>
+            <div class="form-group"><label>Location</label><select id="eaLoc"><option>Office Meeting</option><option>Virtual Meeting</option></select></div>
+            <div><button type="submit" class="btn-primary">Book Appointment</button></div>
+          </form>
+        </section>
+        <section class="content-section">
+          <h2>Scheduled Appointments</h2>
+          <table><thead><tr><th>Business</th><th>Type</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+          <tbody>${appointments.map((a) => `<tr><td>${esc(a.business_name)}</td><td>${esc(a.appointment_type)}</td><td>${esc(a.appointment_date)}</td><td>${esc(a.appointment_time)}</td><td>${esc(a.status)}</td></tr>`).join('')}</tbody></table>
+        </section>
+      `;
+      document.getElementById('eApptForm').onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          await api('/api/appointments', {
+            method: 'POST',
+            body: JSON.stringify({
+              businessId: Number(document.getElementById('eaBiz').value),
+              appointmentType: document.getElementById('eaType').value,
+              date: document.getElementById('eaDate').value,
+              time: document.getElementById('eaTime').value,
+              location: document.getElementById('eaLoc').value
+            })
+          });
+          alert('Appointment booked!');
+          renderAppointmentsView();
+        } catch (err) { alert(err.message); }
+      };
+    }
+
+    async function renderComplaintsView() {
+      document.getElementById('wsTitle').textContent = 'Complaints & Accountability (FR-16)';
+      document.getElementById('wsSubtitle').textContent = 'Report fee or service concerns and track resolution.';
+      const { complaints } = await api('/api/complaints');
+      const bizRes = me.role === 'entrepreneur' ? await api('/api/businesses') : { businesses: [] };
+      document.getElementById('wsBody').innerHTML = `
+        ${me.role === 'entrepreneur' && bizRes.businesses.length ? `
+          <section class="content-section">
+            <h2>Submit a Complaint</h2>
+            <form id="cmpForm" class="form-grid">
+              <div class="form-group"><label>Business</label><select id="cBiz">${bizRes.businesses.map((b) => `<option value="${b.id}">${esc(b.business_name)}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Category</label><select id="cCat"><option value="fee">Fee / Overcharge</option><option value="service">Service Delay / Quality</option><option value="other">Other</option></select></div>
+              <div class="form-group"><label>Subject</label><input id="cSubj" required></div>
+              <div class="form-group" style="grid-column:1/-1;"><label>Details</label><textarea id="cDesc" rows="3" required></textarea></div>
+              <div><button type="submit" class="btn-primary">Submit Complaint</button></div>
+            </form>
+          </section>
+        ` : ''}
+        <section class="content-section">
+          <h2>Complaints Register</h2>
+          <table><thead><tr><th>Ref</th><th>Business</th><th>Category</th><th>Subject</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>${complaints.map((c) => `<tr><td>${esc(c.complaint_ref)}</td><td>${esc(c.business_name)}</td><td>${esc(c.category)}</td><td>${esc(c.subject)}</td><td><span class="status ${c.status === 'resolved' || c.status === 'closed' ? 'completed' : 'pending'}">${esc(c.status)}</span></td><td>${['programme_manager', 'director'].includes(me.role) ? `<button class="btn-secondary" onclick="resolveCmp('${esc(c.complaint_ref)}')">Record Action</button>` : `${c.actions.length} updates`}</td></tr>`).join('') || '<tr><td colspan="6">No complaints.</td></tr>'}</tbody></table>
+        </section>
+      `;
+      document.getElementById('cmpForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await api('/api/complaints', {
+            method: 'POST',
+            body: JSON.stringify({
+              businessId: Number(document.getElementById('cBiz').value),
+              category: document.getElementById('cCat').value,
+              subject: document.getElementById('cSubj').value,
+              description: document.getElementById('cDesc').value
+            })
+          });
+          alert('Complaint submitted.');
+          renderComplaintsView();
+        } catch (err) { alert(err.message); }
+      });
+      window.resolveCmp = async (ref) => {
+        const actionTaken = prompt('Action taken on ' + ref + ':');
+        if (!actionTaken) return;
+        const newStatus = prompt('New status (under_investigation, resolved, closed):', 'resolved');
+        if (!newStatus) return;
+        try {
+          await api(`/api/complaints/${encodeURIComponent(ref)}/actions`, {
+            method: 'POST',
+            body: JSON.stringify({ actionTaken, newStatus })
+          });
+          renderComplaintsView();
+        } catch (err) { alert(err.message); }
+      };
+    }
+
+    async function renderBuyersView() {
+      document.getElementById('wsTitle').textContent = 'Buyer Directory & Market Linkages (FR-17)';
+      document.getElementById('wsSubtitle').textContent = 'Verified buyers and recorded market linkages.';
+      const [{ buyers }, { linkages }] = await Promise.all([api('/api/buyers'), api('/api/buyers/linkages')]);
+      document.getElementById('wsBody').innerHTML = `
+        <section class="content-section">
+          <h2>Buyer Directory</h2>
+          <table><thead><tr><th>Buyer</th><th>Category</th><th>Value Chains</th><th>Requirements</th><th>Contact</th></tr></thead>
+          <tbody>${buyers.map((b) => `<tr><td>${esc(b.name)}</td><td>${esc(b.category)}</td><td>${esc(b.value_chains || 'All')}</td><td>${esc(b.requirements)}</td><td>${esc(b.contact_person)} (${esc(b.contact_phone)})</td></tr>`).join('')}</tbody></table>
+        </section>
+        <section class="content-section">
+          <h2>Market Linkages</h2>
+          <table><thead><tr><th>Business</th><th>Buyer</th><th>Status</th><th>Notes</th></tr></thead>
+          <tbody>${linkages.map((l) => `<tr><td>${esc(l.business_name)}</td><td>${esc(l.buyer_name)}</td><td>${esc(l.status)}</td><td>${esc(l.notes)}</td></tr>`).join('') || '<tr><td colspan="4">No linkages yet.</td></tr>'}</tbody></table>
+        </section>
+      `;
+    }
+
+    async function renderGuidanceEditorView() {
+      document.getElementById('wsTitle').textContent = 'Update Regulatory Guidance (FR-12 / NFR-09)';
+      document.getElementById('wsSubtitle').textContent = 'Edit published FDA/GSA/RGD guidance steps with automatic audit trail.';
+      const { services } = await api('/api/knowledge/services');
+      document.getElementById('wsBody').innerHTML = services.map((s) => `
+        <section class="content-section">
+          <h2>${esc(s.name)}</h2>
+          ${s.steps.map((st) => `
+            <div class="document-item" style="margin-bottom:8px;">
+              <div><strong>Step ${st.step_number}: ${esc(st.step_title)}</strong><p>${esc(st.instructions)}</p></div>
+              <button class="btn-secondary" onclick="editStep(${st.id}, '${esc(st.step_title)}', '${esc(st.instructions)}')">Edit</button>
+            </div>
+          `).join('')}
+        </section>
+      `).join('');
+      window.editStep = async (id, oldTitle, oldInstr) => {
+        const stepTitle = prompt('Step title:', oldTitle);
+        if (!stepTitle) return;
+        const instructions = prompt('Instructions:', oldInstr);
+        if (!instructions) return;
+        await api('/api/knowledge/guidance/' + id, { method: 'PUT', body: JSON.stringify({ stepTitle, instructions }) });
+        alert('Guidance updated and recorded in audit log.');
+        renderGuidanceEditorView();
+      };
+    }
+
+    async function renderUsersView() {
+      document.getElementById('wsTitle').textContent = 'User Accounts & Roles (NFR-01)';
+      document.getElementById('wsSubtitle').textContent = 'Manage ABSS accounts and role-based permissions.';
+      const [{ users }, rolesRes] = await Promise.all([
+        api('/api/admin/users'),
+        me.role === 'administrator' ? api('/api/admin/roles') : Promise.resolve({ roles: [] })
+      ]);
+      document.getElementById('wsBody').innerHTML = `
+        <section class="content-section">
+          <h2>System Users</h2>
+          <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>${users.map((u) => `<tr><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${esc(u.role_name)}</td><td><span class="status ${u.is_active ? 'completed' : 'cancelled'}">${u.is_active ? 'Active' : 'Disabled'}</span></td><td>${me.role === 'administrator' ? `<button class="btn-secondary" onclick="toggleUser(${u.id}, ${u.is_active ? 0 : 1})">${u.is_active ? 'Disable' : 'Enable'}</button>` : '—'}</td></tr>`).join('')}</tbody></table>
+        </section>
+        ${me.role === 'administrator' ? `
+          <section class="content-section">
+            <h2>Create User Account</h2>
+            <form id="newUserForm" class="form-grid">
+              <div class="form-group"><label>Full Name</label><input id="uName" required></div>
+              <div class="form-group"><label>Email</label><input type="email" id="uEmail" required></div>
+              <div class="form-group"><label>Role</label><select id="uRole">${rolesRes.roles.map((r) => `<option value="${esc(r.code)}">${esc(r.name)}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Password</label><input type="password" id="uPass" value="Password123!" required></div>
+              <div><button type="submit" class="btn-primary">Create User</button></div>
+            </form>
+          </section>
+        ` : ''}
+      `;
+      document.getElementById('newUserForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await api('/api/admin/users', {
+            method: 'POST',
+            body: JSON.stringify({
+              fullName: document.getElementById('uName').value,
+              email: document.getElementById('uEmail').value,
+              roleCode: document.getElementById('uRole').value,
+              password: document.getElementById('uPass').value
+            })
+          });
+          alert('User created.');
+          renderUsersView();
+        } catch (err) { alert(err.message); }
+      });
+      window.toggleUser = async (id, isActive) => {
+        await api('/api/admin/users/' + id, { method: 'PATCH', body: JSON.stringify({ isActive: Boolean(isActive) }) });
+        renderUsersView();
+      };
+    }
+
+    async function renderAuditView() {
+      document.getElementById('wsTitle').textContent = 'Immutable Audit Trail (FR-09 / NFR-07)';
+      document.getElementById('wsSubtitle').textContent = 'Append-only log of staff actions, fee records, and configuration changes.';
+      const { auditLogs } = await api('/api/admin/audit-logs?limit=40');
+      document.getElementById('wsBody').innerHTML = `
+        <section class="content-section">
+          <table><thead><tr><th>Time</th><th>User</th><th>Role</th><th>Action</th><th>Entity</th></tr></thead>
+          <tbody>${auditLogs.map((l) => `<tr><td>${esc(l.created_at)}</td><td>${esc(l.user_name || 'System')}</td><td>${esc(l.user_role || '')}</td><td>${esc(l.action)}</td><td>${esc(l.entity_type)} #${esc(l.entity_id || '')}</td></tr>`).join('')}</tbody></table>
+        </section>
+      `;
+    }
+
+    async function renderBackupsView() {
+      document.getElementById('wsTitle').textContent = 'Backups & System Health (NFR-06 / NFR-08)';
+      document.getElementById('wsSubtitle').textContent = 'Trigger database backups and monitor uptime.';
+      const [{ backups }, health] = await Promise.all([api('/api/admin/backups'), api('/api/health')]);
+      document.getElementById('wsBody').innerHTML = `
+        <section class="content-section">
+          <p><strong>Status:</strong> ${esc(health.status)} · <strong>Uptime:</strong> ${health.uptimeSeconds}s · <strong>Businesses:</strong> ${health.businessesCount}</p>
+          <button class="btn-primary" style="margin-top:12px;" onclick="createBackup()">Create Database Backup Now</button>
+        </section>
+        <section class="content-section">
+          <h2>Available Backups</h2>
+          <table><thead><tr><th>File</th><th>Size (bytes)</th><th>Created</th></tr></thead>
+          <tbody>${backups.map((b) => `<tr><td>${esc(b.file)}</td><td>${b.sizeBytes}</td><td>${esc(b.createdAt)}</td></tr>`).join('') || '<tr><td colspan="3">No backups yet.</td></tr>'}</tbody></table>
+        </section>
+      `;
+      window.createBackup = async () => {
+        await api('/api/admin/backup', { method: 'POST' });
+        alert('Backup created!');
+        renderBackupsView();
+      };
+    }
+
+    async function renderNotificationsView() {
+      document.getElementById('wsTitle').textContent = 'Notifications (FR-13)';
+      document.getElementById('wsSubtitle').textContent = 'Case status changes and missing document alerts.';
+      const { notifications } = await api('/api/notifications');
+      document.getElementById('wsBody').innerHTML = `
+        <section class="content-section">
+          <button class="btn-secondary" style="margin-bottom:12px;" onclick="markAllRead()">Mark All Read</button>
+          <div class="document-list">
+            ${notifications.map((n) => `<div class="document-item"><div><strong>${esc(n.title)}</strong><p>${esc(n.message)}</p></div><span>${n.is_read ? 'Read' : 'Unread'}</span></div>`).join('') || '<p>No notifications.</p>'}
+          </div>
+        </section>
+      `;
+      window.markAllRead = async () => {
+        await api('/api/notifications/read-all', { method: 'PATCH' });
+        renderNotificationsView();
+      };
+    }
+
+    init();
+  </script>
+</body>
+</html>

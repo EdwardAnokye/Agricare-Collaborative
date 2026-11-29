@@ -1,0 +1,25 @@
+{
+  "name": "agricare-abss-backend",
+  "version": "1.0.0",
+  "description": "Agricare Business Support System (ABSS) - Node.js & Express backend for pilot operations",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node src/db/seed.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "keywords": [
+    "agricare",
+    "abss",
+    "express",
+    "sqlite",
+    "agribusiness"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "multer": "^2.0.0"
+  }
+}
