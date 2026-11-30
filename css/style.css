@@ -1,12 +1,13 @@
 :root {
-    --primary-green: #087A45;
-    --dark-green: #064C32;
-    --light-green: #EAF5EE;
-    --background: #F3F7F4;
+    --primary-green: #0b8a4d;
+    --dark-green: #053e28;
+    --light-green: #e7f6ec;
+    --accent-lime: #84cc16;
+    --background: #eef7f1;
     --white: #FFFFFF;
-    --text-dark: #17231D;
-    --text-muted: #68756D;
-    --border: #DCE5DF;
+    --text-dark: #14241c;
+    --text-muted: #5a6d62;
+    --border: #d4e5da;
     --success: #16834B;
     --warning: #E9A23B;
     --danger: #DC4545;
@@ -143,10 +144,12 @@ a {
 }
 
 .stat-card {
-    background: var(--white);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fcf9 100%);
     border: 1px solid var(--border);
+    border-top: 3px solid var(--primary-green);
     border-radius: 12px;
     padding: 18px 20px;
+    box-shadow: 0 4px 12px rgba(6, 76, 50, 0.04);
 }
 
 .stat-card h3 {

@@ -91,6 +91,16 @@ test('Health check and frontend static pages load cleanly without exposing data/
   const cssRes = await req('GET', '/css/style.css');
   assert.equal(cssRes.status, 200);
 
+  for (const asset of [
+    '/js/vibrant-ui.js',
+    '/public/images/hero-greenery.jpg',
+    '/public/images/cocoa-nursery.jpg',
+    '/public/images/fresh-produce.jpg'
+  ]) {
+    const assetRes = await req('GET', asset);
+    assert.equal(assetRes.status, 200, `Expected 200 for ${asset}`);
+  }
+
   // Security check: data directory is never statically exposed
   const leakedDb = await req('GET', '/data/abss.sqlite');
   assert.equal(leakedDb.status, 404);

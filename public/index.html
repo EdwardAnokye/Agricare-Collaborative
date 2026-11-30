@@ -5,103 +5,303 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Agricare Business Support System (ABSS) | Sign In</title>
   <style>
-    :root { --primary:#087A45; --dark:#064C32; --light:#EAF5EE; --bg:#F3F7F4; --border:#DCE5DF; --text:#17231D; --muted:#68756D; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:Arial, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:grid; place-items:center; padding:20px; }
-    .shell { max-width:980px; width:100%; display:grid; grid-template-columns:1.05fr 1fr; gap:24px; align-items:start; }
-    .card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:26px; box-shadow:0 4px 14px rgba(6,76,50,0.06); }
-    .brand { color:var(--dark); font-size:24px; font-weight:bold; margin-bottom:6px; }
-    .subtitle { color:var(--muted); margin-bottom:20px; font-size:14px; }
-    .tabs { display:flex; gap:8px; margin-bottom:18px; }
-    .tab { flex:1; padding:10px; border:1px solid var(--border); background:#f8fbf9; border-radius:7px; cursor:pointer; font-weight:600; }
-    .tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
-    label { display:block; font-weight:600; margin:12px 0 6px; font-size:13px; }
-    input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:7px; font:inherit; }
-    button.submit { width:100%; margin-top:16px; padding:11px; background:var(--primary); color:#fff; border:0; border-radius:7px; font-weight:bold; cursor:pointer; }
-    button.submit:hover { background:var(--dark); }
-    .msg { margin-top:12px; font-size:13px; color:#b42323; min-height:18px; }
-    .msg.ok { color:var(--primary); }
-    .role-grid { display:grid; gap:10px; margin-top:12px; }
-    .role-btn { display:flex; justify-content:space-between; align-items:center; width:100%; padding:11px 14px; background:#f8fbf9; border:1px solid var(--border); border-radius:8px; cursor:pointer; text-align:left; font:inherit; }
-    .role-btn:hover { background:var(--light); border-color:var(--primary); }
-    .role-btn strong { display:block; color:var(--dark); font-size:14px; }
-    .role-btn small { color:var(--muted); font-size:12px; }
-    .pill { background:var(--light); color:var(--dark); padding:4px 9px; border-radius:999px; font-size:11px; font-weight:bold; }
-    @media (max-width:800px) { .shell { grid-template-columns:1fr; } }
+    :root {
+      --primary: #0b8a4d;
+      --dark: #053e28;
+      --lime: #84cc16;
+      --light: #eaf7ef;
+      --bg: #eef7f1;
+      --border: #d4e5da;
+      --text: #14241c;
+      --muted: #5a6d62;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(132, 204, 22, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(11, 138, 77, 0.16), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 18px;
+    }
+    .page-wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 22px; }
+    .hero-banner {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 270px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      align-items: end;
+      gap: 20px;
+      padding: 28px 32px;
+      color: #fff;
+      background: #053e28;
+      box-shadow: 0 18px 40px rgba(5, 62, 40, 0.18);
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.6s ease, transform 7s ease;
+      transform: scale(1.02);
+    }
+    .hero-banner:hover .hero-bg { transform: scale(1.06); }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, rgba(4, 46, 30, 0.92) 0%, rgba(11, 138, 77, 0.68) 58%, rgba(5, 62, 40, 0.45) 100%);
+    }
+    .hero-copy, .hero-gallery { position: relative; z-index: 2; }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(132, 204, 22, 0.24);
+      border: 1px solid rgba(190, 242, 100, 0.55);
+      color: #ecfccb;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      backdrop-filter: blur(6px);
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #a3e635;
+      box-shadow: 0 0 0 4px rgba(163, 230, 53, 0.28);
+    }
+    .hero-copy h1 { font-size: 32px; line-height: 1.18; margin-bottom: 10px; }
+    .hero-copy p { color: #e2f5e9; font-size: 15px; line-height: 1.5; max-width: 560px; }
+    .hero-metrics {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px;
+    }
+    .hero-metric {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+    .hero-metric strong { display: block; font-size: 17px; color: #d9f99d; }
+    .hero-gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-self: end;
+    }
+    .gallery-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 112px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .gallery-card.active, .gallery-card:hover {
+      transform: translateY(-4px);
+      border-color: #bef264;
+    }
+    .gallery-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-card span {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: linear-gradient(transparent, rgba(4, 46, 30, 0.92));
+      color: #fff;
+    }
+
+    .shell { display: grid; grid-template-columns: 1fr 1.12fr; gap: 22px; align-items: start; }
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 10px 28px rgba(5, 62, 40, 0.07);
+    }
+    .brand { color: var(--dark); font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+    .subtitle { color: var(--muted); margin-bottom: 18px; font-size: 14px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; background: #f2f8f4; padding: 5px; border-radius: 10px; }
+    .tab {
+      flex: 1; padding: 10px; border: 0; background: transparent; border-radius: 7px;
+      cursor: pointer; font-weight: 700; color: var(--muted); transition: 0.2s;
+    }
+    .tab.active { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(11, 138, 77, 0.25); }
+    label { display: block; font-weight: 600; margin: 12px 0 6px; font-size: 13px; }
+    input {
+      width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 9px;
+      font: inherit; background: #fbfefc; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(11, 138, 77, 0.14); }
+    button.submit {
+      width: 100%; margin-top: 16px; padding: 12px;
+      background: linear-gradient(135deg, var(--primary), #15a35d);
+      color: #fff; border: 0; border-radius: 9px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(11, 138, 77, 0.22); transition: transform 0.15s ease;
+    }
+    button.submit:hover { transform: translateY(-1px); background: linear-gradient(135deg, var(--dark), var(--primary)); }
+    .msg { margin-top: 12px; font-size: 13px; color: #b42323; min-height: 18px; font-weight: 600; }
+    .msg.ok { color: var(--primary); }
+    .role-grid { display: grid; gap: 10px; margin-top: 10px; }
+    .role-btn {
+      display: flex; justify-content: space-between; align-items: center; width: 100%;
+      padding: 12px 15px; background: #f7fbf8; border: 1px solid var(--border);
+      border-radius: 11px; cursor: pointer; text-align: left; font: inherit;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .role-btn:hover {
+      background: var(--light); border-color: var(--primary);
+      transform: translateX(4px); box-shadow: 0 6px 16px rgba(11, 138, 77, 0.10);
+    }
+    .role-btn strong { display: block; color: var(--dark); font-size: 14px; }
+    .role-btn small { color: var(--muted); font-size: 12px; }
+    .pill {
+      background: linear-gradient(135deg, #dcfce7, #ecfccb);
+      color: var(--dark); padding: 5px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    @media (max-width: 900px) {
+      .hero-banner, .shell { grid-template-columns: 1fr; }
+      .hero-copy h1 { font-size: 25px; }
+    }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <section class="card">
-      <div class="brand">Agricare ABSS</div>
-      <p class="subtitle">Agricare Business Support System · 16-Week Pilot Portal</p>
+  <div class="page-wrap">
+    <section class="hero-banner">
+      <img id="heroBg" class="hero-bg" src="/public/images/hero-greenery.jpg" alt="Lush green Ghanaian agribusiness farmland">
+      <div class="hero-overlay"></div>
 
-      <div class="tabs">
-        <button type="button" class="tab active" id="tabLogin">Sign In</button>
-        <button type="button" class="tab" id="tabRegister">Entrepreneur Sign Up</button>
+      <div class="hero-copy">
+        <div class="hero-badge"><span class="pulse-dot"></span> <span id="heroTag">Agricare Youth Centre · 16-Week Controlled Pilot</span></div>
+        <h1 id="heroTitle">Growing Youth-Led Agribusinesses with Clarity &amp; Trust</h1>
+        <p id="heroSub">Centralized business registration, FDA &amp; GSA certification guidance, transparent fee receipts, advisory appointments, and market linkages.</p>
+        <div class="hero-metrics">
+          <div class="hero-metric"><strong id="liveBizCount">11+</strong> Registered Agribusinesses</div>
+          <div class="hero-metric"><strong>100%</strong> Transparent Fee Receipts</div>
+          <div class="hero-metric"><strong>2 Districts</strong> 3 Priority Value Chains</div>
+        </div>
       </div>
 
-      <form id="loginForm">
-        <label for="loginEmail">Email Address</label>
-        <input type="email" id="loginEmail" required placeholder="e.g. adviser@agricare.org">
-        <label for="loginPassword">Password</label>
-        <input type="password" id="loginPassword" required placeholder="Password123!">
-        <button type="submit" class="submit">Sign In</button>
-      </form>
-
-      <form id="registerForm" hidden>
-        <label for="regName">Full Name</label>
-        <input type="text" id="regName" required placeholder="e.g. Ama Boateng">
-        <label for="regEmail">Email Address</label>
-        <input type="email" id="regEmail" required placeholder="ama@example.com">
-        <label for="regPhone">Phone Number</label>
-        <input type="tel" id="regPhone" placeholder="024 XXX XXXX">
-        <label for="regPassword">Password (min 8 chars)</label>
-        <input type="password" id="regPassword" required minlength="8">
-        <button type="submit" class="submit">Create Entrepreneur Account</button>
-      </form>
-
-      <p class="msg" id="authMsg" role="status"></p>
-    </section>
-
-    <section class="card">
-      <h2 style="font-size:18px; margin-bottom:6px; color:var(--dark);">Role Portals (Pilot Accounts)</h2>
-      <p class="subtitle" style="margin-bottom:10px;">Select a role to sign in via <code>/api/auth/login</code> (demo password: <code>Password123!</code>):</p>
-
-      <div class="role-grid">
-        <button type="button" class="role-btn" data-email="adviser@agricare.org" data-dest="/adviser/dashboard.php">
-          <div><strong>Enterprise Adviser</strong><small>A. Mensah · Cases, Notes, Advice Approval &amp; Appointments</small></div>
-          <span class="pill">Adviser UI</span>
-        </button>
-        <button type="button" class="role-btn" data-email="finance@agricare.org" data-dest="/AgriCare_Finance/index.html">
-          <div><strong>Finance / Fee-Handling Staff</strong><small>F. Mensah · Fee Ledger, Payments &amp; Official Receipts</small></div>
-          <span class="pill">Finance UI</span>
-        </button>
-        <button type="button" class="role-btn" data-email="director@agricare.org" data-dest="/director/dashboard.html">
-          <div><strong>Director of Business Support</strong><small>Dr. Mensah · Overview, Approvals &amp; Management Reports</small></div>
-          <span class="pill">Director UI</span>
-        </button>
-        <button type="button" class="role-btn" data-email="kwame@example.com" data-dest="/public/workspace.html#entrepreneur">
-          <div><strong>Youth-Led Agribusiness Owner</strong><small>Kwame Mensah · Profiles, Fee Guide, Requests, Docs &amp; Complaints</small></div>
-          <span class="pill">Workspace</span>
-        </button>
-        <button type="button" class="role-btn" data-email="compliance@agricare.org" data-dest="/public/workspace.html#compliance">
-          <div><strong>Compliance Specialist</strong><small>E. Addo · FDA/GSA/RGD Document Review &amp; Guidance Updates</small></div>
-          <span class="pill">Workspace</span>
-        </button>
-        <button type="button" class="role-btn" data-email="manager@agricare.org" data-dest="/public/workspace.html#manager">
-          <div><strong>Programme Manager</strong><small>A. Arthur · Pilot Reports, Case Metrics &amp; Complaint Resolution</small></div>
-          <span class="pill">Workspace</span>
-        </button>
-        <button type="button" class="role-btn" data-email="admin@agricare.org" data-dest="/public/workspace.html#admin">
-          <div><strong>System Administrator</strong><small>K. Boateng · Users, Roles, Audit Logs &amp; Database Backups</small></div>
-          <span class="pill">Workspace</span>
-        </button>
+      <div class="hero-gallery">
+        <div class="gallery-card active" data-img="/public/images/hero-greenery.jpg" data-tag="Agricare Youth Centre · 16-Week Controlled Pilot" data-title="Growing Youth-Led Agribusinesses with Clarity & Trust" data-sub="Centralized business registration, FDA & GSA certification guidance, transparent fee receipts, and market linkages.">
+          <img src="/public/images/hero-greenery.jpg" alt="Green farmland">
+          <span>Pilot Farms</span>
+        </div>
+        <div class="gallery-card" data-img="/public/images/cocoa-nursery.jpg" data-tag="Priority Value Chain · Cocoa & Agro-Forestry" data-title="From Healthy Seedlings to Certified Enterprises" data-sub="Structured RGD formalization and enterprise advisory support for young cocoa producers.">
+          <img src="/public/images/cocoa-nursery.jpg" alt="Cocoa seedlings">
+          <span>Cocoa Nursery</span>
+        </div>
+        <div class="gallery-card" data-img="/public/images/fresh-produce.jpg" data-tag="Market Access · FDA & GSA Ready Produce" data-title="Connecting Fresh Harvests to Verified Buyers" data-sub="Progressive FDA licensing, GSA quality compliance, and direct buyer directory introductions.">
+          <img src="/public/images/fresh-produce.jpg" alt="Fresh green produce">
+          <span>Fresh Produce</span>
+        </div>
       </div>
     </section>
+
+    <div class="shell">
+      <section class="card">
+        <div class="brand">Portal Sign In</div>
+        <p class="subtitle">Access your role dashboard with end-to-end session security.</p>
+
+        <div class="tabs">
+          <button type="button" class="tab active" id="tabLogin">Sign In</button>
+          <button type="button" class="tab" id="tabRegister">Entrepreneur Sign Up</button>
+        </div>
+
+        <form id="loginForm">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" required placeholder="e.g. adviser@agricare.org">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required placeholder="Password123!">
+          <button type="submit" class="submit">Sign In</button>
+        </form>
+
+        <form id="registerForm" hidden>
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" required placeholder="e.g. Ama Boateng">
+          <label for="regEmail">Email Address</label>
+          <input type="email" id="regEmail" required placeholder="ama@example.com">
+          <label for="regPhone">Phone Number</label>
+          <input type="tel" id="regPhone" placeholder="024 XXX XXXX">
+          <label for="regPassword">Password (min 8 chars)</label>
+          <input type="password" id="regPassword" required minlength="8">
+          <button type="submit" class="submit">Create Entrepreneur Account</button>
+        </form>
+
+        <p class="msg" id="authMsg" role="status"></p>
+      </section>
+
+      <section class="card">
+        <div class="brand">Role Portals (Pilot Accounts)</div>
+        <p class="subtitle">Select any stakeholder role to explore live dashboards (demo password: <code>Password123!</code>):</p>
+
+        <div class="role-grid">
+          <button type="button" class="role-btn" data-email="adviser@agricare.org" data-dest="/adviser/dashboard.php">
+            <div><strong>Enterprise Adviser</strong><small>A. Mensah · Cases, Notes, Advice Approval &amp; Appointments</small></div>
+            <span class="pill">Adviser UI</span>
+          </button>
+          <button type="button" class="role-btn" data-email="finance@agricare.org" data-dest="/AgriCare_Finance/index.html">
+            <div><strong>Finance / Fee-Handling Staff</strong><small>F. Mensah · Fee Ledger, Payments &amp; Official Receipts</small></div>
+            <span class="pill">Finance UI</span>
+          </button>
+          <button type="button" class="role-btn" data-email="director@agricare.org" data-dest="/director/dashboard.html">
+            <div><strong>Director of Business Support</strong><small>Dr. Mensah · Overview, Approvals &amp; Management Reports</small></div>
+            <span class="pill">Director UI</span>
+          </button>
+          <button type="button" class="role-btn" data-email="kwame@example.com" data-dest="/public/workspace.html#entrepreneur">
+            <div><strong>Youth-Led Agribusiness Owner</strong><small>Kwame Mensah · Profiles, Fee Guide, Requests, Docs &amp; Complaints</small></div>
+            <span class="pill">Workspace</span>
+          </button>
+          <button type="button" class="role-btn" data-email="compliance@agricare.org" data-dest="/public/workspace.html#compliance">
+            <div><strong>Compliance Specialist</strong><small>E. Addo · FDA/GSA/RGD Document Review &amp; Guidance Updates</small></div>
+            <span class="pill">Workspace</span>
+          </button>
+          <button type="button" class="role-btn" data-email="manager@agricare.org" data-dest="/public/workspace.html#manager">
+            <div><strong>Programme Manager</strong><small>A. Arthur · Pilot Reports, Case Metrics &amp; Complaint Resolution</small></div>
+            <span class="pill">Workspace</span>
+          </button>
+          <button type="button" class="role-btn" data-email="admin@agricare.org" data-dest="/public/workspace.html#admin">
+            <div><strong>System Administrator</strong><small>K. Boateng · Users, Roles, Audit Logs &amp; Database Backups</small></div>
+            <span class="pill">Workspace</span>
+          </button>
+        </div>
+      </section>
+    </div>
   </div>
 
   <script>
+    // Dynamic hero greenery switcher
+    const galleryCards = Array.from(document.querySelectorAll('.gallery-card'));
+    let slideIdx = 0;
+    function setSlide(idx) {
+      slideIdx = idx;
+      const card = galleryCards[idx];
+      if (!card) return;
+      galleryCards.forEach((c, i) => c.classList.toggle('active', i === idx));
+      document.getElementById('heroBg').src = card.dataset.img;
+      document.getElementById('heroTag').textContent = card.dataset.tag;
+      document.getElementById('heroTitle').textContent = card.dataset.title;
+      document.getElementById('heroSub').textContent = card.dataset.sub;
+    }
+    galleryCards.forEach((card, idx) => card.addEventListener('click', () => setSlide(idx)));
+    setInterval(() => { if (!document.hidden) setSlide((slideIdx + 1) % galleryCards.length); }, 6500);
+
+    // Fetch live count from /api/health
+    fetch('/api/health').then((r) => r.json()).then((d) => {
+      if (d && d.businessesCount) document.getElementById('liveBizCount').textContent = d.businessesCount;
+    }).catch(() => {});
+
     const nextUrl = new URLSearchParams(location.search).get('next');
     const authMsg = document.getElementById('authMsg');
     const loginForm = document.getElementById('loginForm');

@@ -174,6 +174,7 @@
     </main>
 
     <script src="../../js/adviser.js"></script>
+    <script src="/js/vibrant-ui.js"></script>
 
 </body>
 </html>
